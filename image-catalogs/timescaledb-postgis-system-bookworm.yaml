@@ -11,10 +11,10 @@ metadata:
 spec:
   images:
   - major: 15
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:15.20-3.7.0-202611301014-system-bookworm@sha256:f9fef2279785448434bd6636e1bacfcd7e470d88e43532394c2a208d10a0c1d9
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:15.20-3.7.0-202611301044-system-bookworm@sha256:4f8589a9b5ce74e1d551b58ff4294723898c4a47b58e95348f34c734dd0e7364
   - major: 16
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:16.16-3.7.0-202611301014-system-bookworm@sha256:61fb8a6f86d164faf0025f6a63d18dfe4d25ed1a9753522c66cdcdb4e84d79a9
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:16.16-3.7.0-202611301044-system-bookworm@sha256:41493d2ccd494dcd830d8bba930fb95739c6085fd0aa9aef3c08728ab5fef652
   - major: 17
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-202611301013-system-bookworm@sha256:74caaa09ceefe30ac5dd328a74fdc2a781e83fd918dce02530d4f9783f396933
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-202611301044-system-bookworm@sha256:6bbdbcad7e0c6ca97be7f8f127b0e0a8842ab92cd2a08b42565e44608e5c2462
   - major: 18
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:18.7-3.7.0-202611301014-system-bookworm@sha256:d7a107057fe998772201ae8a97e8b4ea54fdb018c857fbaf16f925b0c513ea1d
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:18.7-3.7.0-202611301044-system-bookworm@sha256:b0313cd5fbec5b779d9f50c6d70003339768beb07c0839bc97ae60d95d0111f6

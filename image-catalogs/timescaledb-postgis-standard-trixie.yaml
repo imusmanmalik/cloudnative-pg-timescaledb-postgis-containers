@@ -11,10 +11,10 @@ metadata:
 spec:
   images:
   - major: 15
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:15.20-3.7.0-202611301014-standard-trixie@sha256:1b1563d1ac44ad17c5ddb8dbaf1161d0a9613755945e0ceb514ee31bd0f5250a
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:15.20-3.7.0-202611301044-standard-trixie@sha256:b7affc8e23d904bb45fecaf460c44e59e66226ba098b1545151b739daf6b9169
   - major: 16
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:16.16-3.7.0-202611301014-standard-trixie@sha256:5e020b97b3112f91850375b60fceb91d8383355ad8da0c519adee4f92c612f1f
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:16.16-3.7.0-202611301044-standard-trixie@sha256:f805f4b53df43889c7aadf8fa0ca05e81285259dd1bc97cd329bb175fee00f1e
   - major: 17
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-202611301013-standard-trixie@sha256:e9232524eefe9f3a415c242ebee4b8ceadbb073e225439235e56996169a8f8bb
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-202611301044-standard-trixie@sha256:955bc07a4301ffa601503c2fdeb38c7742544712db9606cc05aaf7352d0b40ef
   - major: 18
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:18.7-3.7.0-202611301014-standard-trixie@sha256:8f0ab01f0a66e709d9ee0465f98c8e1ce828fe7b12f755abd107b1564b68f053
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:18.7-3.7.0-202611301044-standard-trixie@sha256:057d6705b4f643c688614f6092648fc5b8a4467102a3d9253db5cc478620d18b
