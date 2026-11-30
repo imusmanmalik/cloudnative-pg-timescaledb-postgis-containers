@@ -84,5 +84,42 @@ FROM pgr_dijkstra('SELECT id, source, target, cost, reverse_cost FROM public.rou
 SELECT (standardize_address('us_lex', 'us_gaz', 'us_rules',
   '1 Main St, Boston, MA 02101')).name AS standardized_street;
 
+-- TimescaleDB scheduled jobs: a PostgreSQL minor release can break the job runner while
+-- every foreground query still works, so wait for the scheduler to run each job once.
+CREATE PROCEDURE public.smoke_job(job_id int, config jsonb) LANGUAGE plpgsql AS $$ BEGIN PERFORM 1; END $$;
+SELECT add_job('public.smoke_job', '1s') AS smoke_job_id;
+ALTER TABLE metrics SET (timescaledb.compress);
+SELECT add_compression_policy('metrics', interval '1 hour') AS compression_job_id;
+
+DO $$
+DECLARE
+  not_run int;
+  failures text;
+BEGIN
+  FOR attempt IN 1..120 LOOP
+    SELECT count(*) INTO not_run
+    FROM timescaledb_information.jobs j
+    LEFT JOIN timescaledb_information.job_stats s USING (job_id)
+    WHERE j.job_id >= 1000 AND coalesce(s.total_runs, 0) = 0;
+    EXIT WHEN not_run = 0;
+    PERFORM pg_sleep(0.5);
+  END LOOP;
+  IF not_run > 0 THEN
+    RAISE EXCEPTION '% scheduled jobs did not run within 60s', not_run;
+  END IF;
+
+  SELECT string_agg(format('job %s: %s', s.job_id, coalesce(e.err_message, 'no error recorded')), '; ')
+  INTO failures
+  FROM timescaledb_information.job_stats s
+  LEFT JOIN LATERAL (
+    SELECT err_message FROM timescaledb_information.job_errors e
+    WHERE e.job_id = s.job_id ORDER BY e.start_time DESC LIMIT 1
+  ) e ON true
+  WHERE s.job_id >= 1000 AND s.total_failures > 0;
+  IF failures IS NOT NULL THEN
+    RAISE EXCEPTION 'scheduled jobs failed: %', failures;
+  END IF;
+END $$;
+
 -- Report installed extension versions
 SELECT extname, extversion FROM pg_extension ORDER BY extname;

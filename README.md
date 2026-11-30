@@ -44,19 +44,21 @@ All images are published as `ghcr.io/imusmanmalik/timescaledb-postgis`.
 
 Each cell is built as `standard` and `system`, for `linux/amd64` and `linux/arm64`. TimescaleDB publishes no PostgreSQL 14 packages for trixie, so that cell is excluded.
 
-PostgreSQL 14 reaches end of life on 12 November 2026. TimescaleDB stopped releasing for it at 2.19.3, so the PostgreSQL 14 images only get base image and security updates. This repository follows CloudNativePG. When CloudNativePG stops publishing PostgreSQL 14 images, the PostgreSQL 14 builds stop here too and major 14 leaves the image catalogs. Images already published stay in the registry. Plan an upgrade to a newer major, and see the [14 to 15 upgrade notes](https://github.com/imusmanmalik/cloudnative-pg-timescaledb-postgis-containers/issues/51) for the Toolkit step.
+PostgreSQL 14 reaches end of life on 12 November 2026. TimescaleDB stopped releasing for it at 2.19.3, so the PostgreSQL 14 images only get base image and security updates. This repository follows CloudNativePG. When CloudNativePG stops publishing PostgreSQL 14 images, the PostgreSQL 14 builds stop here too and major 14 leaves the image catalogs. Images already published stay in the registry. PostgreSQL 14.25 breaks every TimescaleDB 2.19.3 scheduled job, such as compression and retention policies, and no TimescaleDB release fixes that. Pin `14.24-3.7.0-202611091012-standard-bookworm` or `14.24-3.7.0-202611091012-system-bookworm` until you upgrade. Plan an upgrade to a newer major, and see the [14 to 15 upgrade notes](https://github.com/imusmanmalik/cloudnative-pg-timescaledb-postgis-containers/issues/51) for the Toolkit step.
 
 ## Tags
 
 ```
 <pgMajor>-<postgis>-<type>-<distro>              # rolling, e.g. 17-3.7.0-standard-trixie
-<pgFull>-<postgis>-<type>-<distro>               # e.g. 17.11-3.7.0-standard-trixie
-<pgFull>-<postgis>-<YYYYMMDDhhmm>-<type>-<distro> # immutable, e.g. 17.11-3.7.0-202611060000-standard-trixie
+<pgFull>-<postgis>-<type>-<distro>               # e.g. 17.12-3.7.0-standard-trixie
+<pgFull>-<postgis>-<YYYYMMDDhhmm>-<type>-<distro> # immutable, e.g. 17.12-3.7.0-202611300000-standard-trixie
 ```
 
 The TimescaleDB and Toolkit versions are in the image labels `io.timescaledb.version` and `io.timescaledb.toolkit.version`, not in the tag.
 
 Use the immutable dated tag or a digest in production. Rolling tags move when packages change. A pinned digest also prevents ABI mismatches, where the installed library and the default extension version disagree after a silent package upgrade.
+
+After a rollout that moves TimescaleDB or Toolkit to a newer version, run `ALTER EXTENSION timescaledb UPDATE` and `ALTER EXTENSION timescaledb_toolkit UPDATE` in each database. Run the TimescaleDB update as the first command of a new session, for example `psql -X`.
 
 ## Quickstart
 
@@ -69,7 +71,7 @@ metadata:
   name: cluster-example
 spec:
   instances: 1
-  imageName: ghcr.io/imusmanmalik/timescaledb-postgis:17.11-3.7.0-standard-trixie
+  imageName: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-standard-trixie
   postgresql:
     shared_preload_libraries:
       - timescaledb
@@ -106,12 +108,12 @@ Check the installed extensions.
 $ kubectl exec -ti cluster-example-1 -- psql app -c '\dx'
         Name         | Version |   Schema   |            Description
 ---------------------+---------+------------+-----------------------------------
- pgrouting           | 4.0.2   | public     | pgRouting Extension
+ pgrouting           | 4.0.3   | public     | pgRouting Extension
  plpgsql             | 1.0     | pg_catalog | PL/pgSQL procedural language
  postgis             | 3.7.0   | public     | PostGIS geometry and geography ...
  postgis_topology    | 3.7.0   | topology   | PostGIS topology spatial types ...
- timescaledb         | 2.31.0  | public     | Enables scalable inserts and ...
- timescaledb_toolkit | 1.27.0  | public     | Library of analytical hyperfunc...
+ timescaledb         | 2.32.1  | public     | Enables scalable inserts and ...
+ timescaledb_toolkit | 1.29.0  | public     | Library of analytical hyperfunc...
 ```
 
 ## Building locally
@@ -133,11 +135,11 @@ docker buildx bake -f source/docker-bake.hcl -f docker-bake.hcl \
   --provenance=false --sbom=false --load
 ```
 
-`test/smoke.sh` boots an image, creates every extension and runs TimescaleDB, Toolkit, PostGIS and pgRouting queries. Set the `EXPECTED_*` variables to also assert exact versions.
+`test/smoke.sh` boots an image, creates every extension, runs TimescaleDB, Toolkit, PostGIS and pgRouting queries, and waits until the TimescaleDB scheduler runs a custom job and a compression policy without errors. Set the `EXPECTED_*` variables to also assert exact versions.
 
 ```bash
-EXPECTED_TIMESCALEDB=2.31.0 EXPECTED_TOOLKIT=1.27.0 EXPECTED_POSTGIS=3.7.0 EXPECTED_PGROUTING=4.0.2 \
-  test/smoke.sh ghcr.io/imusmanmalik/timescaledb-postgis:17.11-3.7.0-standard-trixie
+EXPECTED_TIMESCALEDB=2.32.1 EXPECTED_TOOLKIT=1.29.0 EXPECTED_POSTGIS=3.7.0 EXPECTED_PGROUTING=4.0.3 \
+  test/smoke.sh ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-standard-trixie
 ```
 
 `validate.yml` runs the same smoke test on every PR that changes the build, and `bake.yml` runs it for each PostgreSQL major before that major is built and published. A failed smoke test stops only its own major, so nothing untested reaches the registry and the other majors still get rebuilt. `e2e.yml` runs the checks weekly against a live CloudNativePG cluster on kind.
