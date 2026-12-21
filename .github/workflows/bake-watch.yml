@@ -50,6 +50,8 @@ jobs:
           esac
 
           if [ "$state" = red ] && [ "$WORKFLOW" = "Bake Images" ] && [ "$EVENT" = schedule ] && [ "$ATTEMPT" = 1 ]; then
+            # Wait out short outages of packagecloud, PGDG or ghcr.io before the retry.
+            sleep 900
             echo "Retrying failed jobs of run $RUN_ID"
             gh run rerun "$RUN_ID" --failed
             exit 0
