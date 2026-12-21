@@ -6,7 +6,7 @@ metadata:
     images.cnpg.io/family: timescaledb-postgis
     images.cnpg.io/type: standard
     images.cnpg.io/os: trixie
-    images.cnpg.io/date: '20261214'
+    images.cnpg.io/date: '20261221'
     images.cnpg.io/publisher: cnpg.io
 spec:
   images:
