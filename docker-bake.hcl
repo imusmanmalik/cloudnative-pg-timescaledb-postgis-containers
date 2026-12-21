@@ -87,21 +87,21 @@ timescaledbMatrix = {
     }
     "16" = {
       // renovate: datasource=deb suite=bookworm depName=timescaledb-2-postgresql-16
-      tsdb = "2.32.1~debian12-1616"
+      tsdb = "2.32.3~debian12-1616"
       // renovate: datasource=deb suite=bookworm depName=timescaledb-toolkit-postgresql-16
-      toolkit = "1:1.29.0~debian12"
+      toolkit = "1:1.30.0~debian12"
     }
     "17" = {
       // renovate: datasource=deb suite=bookworm depName=timescaledb-2-postgresql-17
-      tsdb = "2.32.1~debian12-1712"
+      tsdb = "2.32.3~debian12-1712"
       // renovate: datasource=deb suite=bookworm depName=timescaledb-toolkit-postgresql-17
-      toolkit = "1:1.29.0~debian12"
+      toolkit = "1:1.30.0~debian12"
     }
     "18" = {
       // renovate: datasource=deb suite=bookworm depName=timescaledb-2-postgresql-18
-      tsdb = "2.32.1~debian12-1807"
+      tsdb = "2.32.3~debian12-1807"
       // renovate: datasource=deb suite=bookworm depName=timescaledb-toolkit-postgresql-18
-      toolkit = "1:1.29.0~debian12"
+      toolkit = "1:1.30.0~debian12"
     }
   }
   trixie = {
@@ -113,21 +113,21 @@ timescaledbMatrix = {
     }
     "16" = {
       // renovate: datasource=deb suite=trixie depName=timescaledb-2-postgresql-16
-      tsdb = "2.32.1~debian13-1616"
+      tsdb = "2.32.3~debian13-1616"
       // renovate: datasource=deb suite=trixie depName=timescaledb-toolkit-postgresql-16
-      toolkit = "1:1.29.0~debian13"
+      toolkit = "1:1.30.0~debian13"
     }
     "17" = {
       // renovate: datasource=deb suite=trixie depName=timescaledb-2-postgresql-17
-      tsdb = "2.32.1~debian13-1712"
+      tsdb = "2.32.3~debian13-1712"
       // renovate: datasource=deb suite=trixie depName=timescaledb-toolkit-postgresql-17
-      toolkit = "1:1.29.0~debian13"
+      toolkit = "1:1.30.0~debian13"
     }
     "18" = {
       // renovate: datasource=deb suite=trixie depName=timescaledb-2-postgresql-18
-      tsdb = "2.32.1~debian13-1807"
+      tsdb = "2.32.3~debian13-1807"
       // renovate: datasource=deb suite=trixie depName=timescaledb-toolkit-postgresql-18
-      toolkit = "1:1.29.0~debian13"
+      toolkit = "1:1.30.0~debian13"
     }
   }
 }
