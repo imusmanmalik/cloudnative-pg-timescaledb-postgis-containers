@@ -8,6 +8,8 @@
 // postgreSQLPreviewVersions, getPgVersions, cleanVersion, getMajor, isPreview.
 
 fullname = (environment == "testing") ? "${registry}/timescaledb-postgis-testing" : "${registry}/timescaledb-postgis"
+url      = "https://github.com/imusmanmalik/cloudnative-pg-timescaledb-postgis-containers"
+authors  = "imusmanmalik"
 
 variable "postgisMajorVersions" {
   default = ["3"]
@@ -160,6 +162,17 @@ function getTimescaledbToolkit {
   result = timescaledbMatrix[distro][pgMajor].toolkit
 }
 
+function getDescription {
+  params = [pgVersion, imageType, distro, postgisMajor]
+  result = format(
+    "CloudNativePG PostgreSQL %s (%s) with TimescaleDB %s, TimescaleDB Toolkit, PostGIS %s and pgRouting",
+    cleanVersion(pgVersion),
+    imageType,
+    regex("^[0-9.]+", getTimescaledb(distro, getMajor(pgVersion))),
+    getPostgisVersion(distro, postgisMajor),
+  )
+}
+
 function getBaseImage {
   params = [pgVersion, imageType, distro]
   result = format("ghcr.io/cloudnative-pg/postgresql:%s-%s-%s", cleanVersion(pgVersion), imageType, distro)
@@ -214,9 +227,33 @@ target "postgis" {
     "${fullname}:${cleanVersion(cell.pgVersion)}-${getPostgisVersion(cell.distro, postgisMajor)}-${formatdate("YYYYMMDDhhmm", now)}-${cell.tgt}-${cell.distro}",
   ]
 
+  // Registries read multi-arch metadata from the index annotations. Labels left out here
+  // keep the value of the CloudNativePG base image.
+  annotations = [
+    "index,manifest:org.opencontainers.image.created=${now}",
+    "index,manifest:org.opencontainers.image.url=${url}",
+    "index,manifest:org.opencontainers.image.source=${url}",
+    "index,manifest:org.opencontainers.image.version=${cleanVersion(cell.pgVersion)}",
+    "index,manifest:org.opencontainers.image.revision=${revision}",
+    "index,manifest:org.opencontainers.image.vendor=${authors}",
+    "index,manifest:org.opencontainers.image.title=timescaledb-postgis",
+    "index,manifest:org.opencontainers.image.description=${getDescription(cell.pgVersion, cell.tgt, cell.distro, postgisMajor)}",
+    "index,manifest:org.opencontainers.image.documentation=${url}",
+    "index,manifest:org.opencontainers.image.authors=${authors}",
+    "index,manifest:org.opencontainers.image.licenses=Apache-2.0",
+  ]
+
   labels = {
-    "org.opencontainers.image.title" = "timescaledb-postgis"
+    "org.opencontainers.image.created" = "${now}"
+    "org.opencontainers.image.url" = "${url}"
+    "org.opencontainers.image.source" = "${url}"
+    "org.opencontainers.image.version" = cleanVersion(cell.pgVersion)
     "org.opencontainers.image.revision" = "${revision}"
+    "org.opencontainers.image.vendor" = "${authors}"
+    "org.opencontainers.image.title" = "timescaledb-postgis"
+    "org.opencontainers.image.description" = getDescription(cell.pgVersion, cell.tgt, cell.distro, postgisMajor)
+    "org.opencontainers.image.documentation" = "${url}"
+    "org.opencontainers.image.authors" = "${authors}"
     "io.timescaledb.version" = getTimescaledb(cell.distro, cell.pgMajor)
     "io.timescaledb.toolkit.version" = getTimescaledbToolkit(cell.distro, cell.pgMajor)
     "io.postgis.version" = getPostgisPackage(cell.distro, postgisMajor)

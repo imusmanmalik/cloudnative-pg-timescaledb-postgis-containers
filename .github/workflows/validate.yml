@@ -108,9 +108,11 @@ jobs:
         run: |
           # Without provenance and SBOM the build is a single manifest, which the docker
           # exporter behind --load needs. The target's attestations make a manifest list.
+          # A single manifest has no index, so clear the annotations that need one.
           docker buildx bake -f source/docker-bake.hcl -f docker-bake.hcl "${{ matrix.target }}" \
             --set '*.platform=linux/${{ matrix.arch }}' \
             --set '*.output=type=docker' \
+            --set '*.annotations=' \
             --provenance=false --sbom=false \
             --load
 
