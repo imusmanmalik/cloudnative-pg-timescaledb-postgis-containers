@@ -6,15 +6,15 @@ metadata:
     images.cnpg.io/family: timescaledb-postgis
     images.cnpg.io/type: system
     images.cnpg.io/os: trixie
-    images.cnpg.io/date: '20261221'
+    images.cnpg.io/date: '20261222'
     images.cnpg.io/publisher: cnpg.io
 spec:
   images:
   - major: 15
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:15.20-3.7.0-202612211220-system-trixie@sha256:b791afd0beb55e682819b618544b96b72cb8520ad988a6231f1923032d476bb0
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:15.20-3.7.0-202612222022-system-trixie@sha256:d39931109f7fd8671953597590bc0e591c9de2bc6e32c81b4fbf5ab910f7c72d
   - major: 16
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:16.16-3.7.0-202612211220-system-trixie@sha256:707eb0108de624190dc3c4c7619509af100921cd82066d3342c499467fc31d19
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:16.16-3.7.0-202612222023-system-trixie@sha256:496bb591cfae285fa8bc7726c51a47a3759eaa69dfa97bef879f08d2a15c2f20
   - major: 17
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-202612211220-system-trixie@sha256:392feb448fe60636cc7ec194e13f2808f8d2e9d9a9b24983455f3751488905b5
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-202612222023-system-trixie@sha256:eef38a6d22a1802c1eed218c15e61a584b8e12f454820454fcc8715deac27e34
   - major: 18
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:18.7-3.7.0-202612211220-system-trixie@sha256:35e2f7d0f4e5217b1fb0f0aeaaa5245bf0712094b7fd6c4863a4b3786286eac7
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:18.7-3.7.0-202612222022-system-trixie@sha256:82046e8e603fe2d22a0aa4ee5221daddc8efeb534208d48454394310782adfb2
