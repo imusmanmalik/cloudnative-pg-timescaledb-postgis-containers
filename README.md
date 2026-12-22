@@ -132,6 +132,7 @@ docker buildx bake -f source/docker-bake.hcl -f docker-bake.hcl --print postgis
 docker buildx bake -f source/docker-bake.hcl -f docker-bake.hcl \
   postgis-3-17-standard-trixie \
   --set '*.platform=linux/arm64' --set '*.output=type=docker' \
+  --set '*.annotations=' \
   --provenance=false --sbom=false --load
 ```
 
