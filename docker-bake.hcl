@@ -33,11 +33,11 @@ variable "imageTypes" {
 postgisMatrix = {
   bookworm = {
     // renovate: suite=bookworm-pgdg depName=postgis
-    "3" = "3.7.0+dfsg-3.pgdg12+1"
+    "3" = "3.7.1+dfsg-1.pgdg12+1"
   }
   trixie = {
     // renovate: suite=trixie-pgdg depName=postgis
-    "3" = "3.7.0+dfsg-3.pgdg13+1"
+    "3" = "3.7.1+dfsg-1.pgdg13+1"
   }
 }
 
@@ -45,9 +45,9 @@ postgisMatrix = {
 // every PostgreSQL major. The major in depName is only a Renovate lookup key.
 pgRoutingMatrix = {
   // renovate: suite=bookworm-pgdg depName=postgresql-18-pgrouting
-  "bookworm" = "4.0.3-1.pgdg12+1"
+  "bookworm" = "4.1.0-1.pgdg12+1"
   // renovate: suite=trixie-pgdg depName=postgresql-18-pgrouting
-  "trixie" = "4.0.3-1.pgdg13+1"
+  "trixie" = "4.1.0-1.pgdg13+1"
 }
 
 // Since PostGIS 3.7 Debian ships address_standardizer outside the postgis package.
