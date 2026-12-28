@@ -6,15 +6,15 @@ metadata:
     images.cnpg.io/family: timescaledb-postgis
     images.cnpg.io/type: system
     images.cnpg.io/os: bookworm
-    images.cnpg.io/date: '20261222'
+    images.cnpg.io/date: '20261228'
     images.cnpg.io/publisher: cnpg.io
 spec:
   images:
   - major: 15
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:15.20-3.7.0-202612222022-system-bookworm@sha256:a54734f8d68891a37fa5891094634bb1d250aa328e9e82a7cf21f08f82ad9dd3
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:15.20-3.7.0-202612281012-system-bookworm@sha256:488d470d03fc24bf253ffba9837d8929f234466088431299fc0be83e32bcbf4c
   - major: 16
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:16.16-3.7.0-202612222023-system-bookworm@sha256:29c96b1a38f97da9ae9420cc308ee3e3dba6971100785497fa82b709b6ee5366
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:16.16-3.7.0-202612281012-system-bookworm@sha256:c6ca1bdab253c763905c2f8684cb5b3199d6549ec9cc6fd6903afa02ca1faf57
   - major: 17
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-202612222023-system-bookworm@sha256:8df0fe79317ce9a5021ebe6ec4b10e1d50feeb8a67b0ec117f338d45aff30b3b
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-202612281012-system-bookworm@sha256:18e5b179b94b000fc5f2ab0a43d60c4945230176fafcba6c57a16859d627ff1c
   - major: 18
-    image: ghcr.io/imusmanmalik/timescaledb-postgis:18.7-3.7.0-202612222022-system-bookworm@sha256:51c7b8903006bdc025dee725651976586529aaa021806a830a5f6e7477df21c5
+    image: ghcr.io/imusmanmalik/timescaledb-postgis:18.7-3.7.0-202612281012-system-bookworm@sha256:ce55fef2ee9fbd686077c90cc6c49c11910e6e24a9af5baa23ac4c00a0362475
