@@ -67,8 +67,12 @@ jobs:
         run: kind load docker-image "$IMAGE" --name chart-testing
 
       - name: Install CNPG operator
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          TAG=$(curl -fsS --retry 3 --retry-all-errors https://api.github.com/repos/cloudnative-pg/cloudnative-pg/releases/latest | jq -r .tag_name)
+          # Runners share IP addresses, so anonymous API calls can hit the rate limit.
+          TAG=$(curl -fsS --retry 3 --retry-all-errors -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/cloudnative-pg/cloudnative-pg/releases/latest | jq -r .tag_name)
           VER=${TAG#v}
           BRANCH="release-${VER%.*}"
           echo "Installing CNPG ${VER} (${BRANCH})"
