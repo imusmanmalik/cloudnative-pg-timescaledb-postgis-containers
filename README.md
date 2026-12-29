@@ -13,7 +13,7 @@ The images use the same [Docker Bake](https://docs.docker.com/build/bake/) setup
 
 - Based on the official operand image. It runs as `USER 26` with the upstream entrypoint, so it drops straight into a `Cluster`.
 - Every extension version is pinned per PostgreSQL major or distribution. A rebuild does not change extension versions.
-- PostgreSQL 14 to 18 on Debian **bookworm** and **trixie**, in **standard** and **system** flavours.
+- PostgreSQL 15 to 18 on Debian **bookworm** and **trixie**, in **standard** and **system** flavours.
 - Every standard image is built for amd64 and arm64 and smoke-tested at its pinned extension versions, both on each PR that changes the build and before every build that publishes.
 - Renovate tracks the apt pins. A weekly bake rebuilds on the latest CloudNativePG base, so PostgreSQL minor and security updates come through.
 
@@ -36,29 +36,38 @@ All images are published as `ghcr.io/imusmanmalik/timescaledb-postgis`.
 
 | PostgreSQL | bookworm | trixie |
 |:----------:|:--------:|:------:|
-| 14 | built | not available |
 | 15 | built | built |
 | 16 | built | built |
 | 17 | built | built |
 | 18 | built | built |
 
-Each cell is built as `standard` and `system`, for `linux/amd64` and `linux/arm64`. TimescaleDB publishes no PostgreSQL 14 packages for trixie, so that cell is excluded.
+Each cell is built as `standard` and `system`, for `linux/amd64` and `linux/arm64`.
 
-PostgreSQL 14 reaches end of life on 12 November 2026. TimescaleDB stopped releasing for it at 2.19.3, so the PostgreSQL 14 images only get base image and security updates. This repository follows CloudNativePG. When CloudNativePG stops publishing PostgreSQL 14 images, the PostgreSQL 14 builds stop here too and major 14 leaves the image catalogs. Images already published stay in the registry. PostgreSQL 14.25 breaks every TimescaleDB 2.19.3 scheduled job, such as compression and retention policies, and no TimescaleDB release fixes that. Pin `14.24-3.7.0-202611091012-standard-bookworm` or `14.24-3.7.0-202611091012-system-bookworm` until you upgrade. Plan an upgrade to a newer major, and see the [14 to 15 upgrade notes](https://github.com/imusmanmalik/cloudnative-pg-timescaledb-postgis-containers/issues/51) for the Toolkit step.
+PostgreSQL 14 reached end of life on 12 November 2026. CloudNativePG stopped publishing it, so the PostgreSQL 14 builds stopped here too and major 14 is no longer in the image catalogs. Images already published stay in the registry. PostgreSQL 14.25 breaks every TimescaleDB 2.19.3 scheduled job, such as compression and retention policies, and no TimescaleDB release fixes that. Pin `14.24-3.7.0-202611091012-standard-bookworm` or `14.24-3.7.0-202611091012-system-bookworm` until you upgrade. Plan an upgrade to a newer major, and see the [14 to 15 upgrade notes](https://github.com/imusmanmalik/cloudnative-pg-timescaledb-postgis-containers/issues/51) for the Toolkit step.
 
 ## Tags
 
 ```
-<pgMajor>-<postgis>-<type>-<distro>              # rolling, e.g. 17-3.7.0-standard-trixie
-<pgFull>-<postgis>-<type>-<distro>               # e.g. 17.12-3.7.0-standard-trixie
-<pgFull>-<postgis>-<YYYYMMDDhhmm>-<type>-<distro> # immutable, e.g. 17.12-3.7.0-202611300000-standard-trixie
+<pgMajor>-<postgis>-<type>-<distro>              # rolling, e.g. 17-3.7.1-standard-trixie
+<pgFull>-<postgis>-<type>-<distro>               # e.g. 17.12-3.7.1-standard-trixie
+<pgFull>-<postgis>-<YYYYMMDDhhmm>-<type>-<distro> # immutable, e.g. 17.12-3.7.1-202612281352-standard-trixie
 ```
 
 The TimescaleDB and Toolkit versions are in the image labels `io.timescaledb.version` and `io.timescaledb.toolkit.version`, not in the tag.
 
 Use the immutable dated tag or a digest in production. Rolling tags move when packages change. A pinned digest also prevents ABI mismatches, where the installed library and the default extension version disagree after a silent package upgrade.
 
-After a rollout that moves TimescaleDB or Toolkit to a newer version, run `ALTER EXTENSION timescaledb UPDATE` and `ALTER EXTENSION timescaledb_toolkit UPDATE` in each database. Run the TimescaleDB update as the first command of a new session, for example `psql -X`.
+The PostGIS version is part of every tag. When it changes, tags with the old version stop moving and get no more PostgreSQL or Debian updates. Switch to the new tag, or use an image catalog, which always lists the current images.
+
+A new image does not update the extensions inside an existing database. After a rollout that moves an extension to a newer version, update it in each database that has it. Run the TimescaleDB update as the first command of a new session, for example `psql -X`.
+
+```sql
+ALTER EXTENSION timescaledb UPDATE;
+ALTER EXTENSION timescaledb_toolkit UPDATE;
+ALTER EXTENSION postgis UPDATE;
+ALTER EXTENSION postgis_topology UPDATE;
+ALTER EXTENSION pgrouting UPDATE;
+```
 
 ## Quickstart
 
@@ -71,7 +80,7 @@ metadata:
   name: cluster-example
 spec:
   instances: 1
-  imageName: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-standard-trixie
+  imageName: ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.1-standard-trixie
   postgresql:
     shared_preload_libraries:
       - timescaledb
@@ -108,12 +117,12 @@ Check the installed extensions.
 $ kubectl exec -ti cluster-example-1 -- psql app -c '\dx'
         Name         | Version |   Schema   |            Description
 ---------------------+---------+------------+-----------------------------------
- pgrouting           | 4.0.3   | public     | pgRouting Extension
+ pgrouting           | 4.1.0   | public     | pgRouting Extension
  plpgsql             | 1.0     | pg_catalog | PL/pgSQL procedural language
- postgis             | 3.7.0   | public     | PostGIS geometry and geography ...
- postgis_topology    | 3.7.0   | topology   | PostGIS topology spatial types ...
- timescaledb         | 2.32.1  | public     | Enables scalable inserts and ...
- timescaledb_toolkit | 1.29.0  | public     | Library of analytical hyperfunc...
+ postgis             | 3.7.1   | public     | PostGIS geometry and geography ...
+ postgis_topology    | 3.7.1   | topology   | PostGIS topology spatial types ...
+ timescaledb         | 2.32.3  | public     | Enables scalable inserts and ...
+ timescaledb_toolkit | 1.30.0  | public     | Library of analytical hyperfunc...
 ```
 
 ## Building locally
@@ -139,8 +148,8 @@ docker buildx bake -f source/docker-bake.hcl -f docker-bake.hcl \
 `test/smoke.sh` boots an image, creates every extension, runs TimescaleDB, Toolkit, PostGIS and pgRouting queries, and waits until the TimescaleDB scheduler runs a custom job and a compression policy without errors. Set the `EXPECTED_*` variables to also assert exact versions.
 
 ```bash
-EXPECTED_TIMESCALEDB=2.32.1 EXPECTED_TOOLKIT=1.29.0 EXPECTED_POSTGIS=3.7.0 EXPECTED_PGROUTING=4.0.3 \
-  test/smoke.sh ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.0-standard-trixie
+EXPECTED_TIMESCALEDB=2.32.3 EXPECTED_TOOLKIT=1.30.0 EXPECTED_POSTGIS=3.7.1 EXPECTED_PGROUTING=4.1.0 \
+  test/smoke.sh ghcr.io/imusmanmalik/timescaledb-postgis:17.12-3.7.1-standard-trixie
 ```
 
 `validate.yml` runs the same smoke test on every PR that changes the build, and `bake.yml` runs it for each PostgreSQL major before that major is built and published. A failed smoke test stops only its own major, so nothing untested reaches the registry and the other majors still get rebuilt. `e2e.yml` runs the checks weekly against a live CloudNativePG cluster on kind.
@@ -148,7 +157,7 @@ EXPECTED_TIMESCALEDB=2.32.1 EXPECTED_TOOLKIT=1.29.0 EXPECTED_POSTGIS=3.7.0 EXPEC
 ## How it stays up to date
 
 - Renovate (`renovate.json`) bumps the TimescaleDB and Toolkit pins from packagecloud, the PostGIS, address_standardizer, tiger geocoder and pgRouting pins from PGDG, and the GitHub Actions. The PGDG pins move together in one PR.
-- Each pin bump opens a PR that runs the smoke tests and a full bake of all 18 images.
+- Each pin bump opens a PR that runs the smoke tests and a full bake of all 16 images.
 - The weekly bake smoke-tests every standard image on the current CloudNativePG base images, then rebuilds, publishes, and refreshes the image catalogs. Each PostgreSQL major is tested and published on its own.
 - A failed scheduled bake or e2e run is retried once. If it still fails, or the catalog refresh fails, an issue labelled `build-failed` is opened, and the next green scheduled run closes it.
 - A daily job deletes `timescaledb-postgis-testing` images older than a week. Production images are never deleted.
