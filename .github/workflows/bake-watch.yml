@@ -1,8 +1,9 @@
 name: Watch scheduled builds
 
 # A failed scheduled build blocks image updates, and nothing else reports it. Retry a
-# failed scheduled Bake Images run once, to ride out network and runner flakes. Report any
-# other failure in an issue per workflow, and close that issue on the next green run.
+# failed scheduled Bake Images or E2E run once, to ride out network and runner flakes.
+# Report any other failure in an issue per workflow, and close that issue on the next
+# green run.
 # This runs as its own workflow because a run cannot rerun itself while in progress.
 
 on:
@@ -10,6 +11,7 @@ on:
     workflows:
       - Bake Images
       - Update Catalogs
+      - E2E (CNPG operand)
     types:
       - completed
     branches:
@@ -49,7 +51,17 @@ jobs:
             *) echo "Conclusion $CONCLUSION, nothing to do"; exit 0 ;;
           esac
 
-          if [ "$state" = red ] && [ "$WORKFLOW" = "Bake Images" ] && [ "$EVENT" = schedule ] && [ "$ATTEMPT" = 1 ]; then
+          impact="These jobs failed, so their images or catalogs were not refreshed."
+          retry=false
+          case "$WORKFLOW" in
+            "Bake Images") retry=true ;;
+            "E2E (CNPG operand)")
+              retry=true
+              impact="These jobs failed, so the image is not proven on a live CloudNativePG cluster."
+              ;;
+          esac
+
+          if [ "$state" = red ] && [ "$retry" = true ] && [ "$EVENT" = schedule ] && [ "$ATTEMPT" = 1 ]; then
             # Wait out short outages of packagecloud, PGDG or ghcr.io before the retry.
             sleep 900
             echo "Retrying failed jobs of run $RUN_ID"
@@ -71,13 +83,13 @@ jobs:
             --jq '[.jobs[] | select(.conclusion == "failure") | "- " + .name] | join("\n")')"
           body="$(printf '%s\n\n%s\n\n%s\n' \
             "The scheduled run of $WORKFLOW failed. $RUN_URL" \
-            "These jobs failed, so their images or catalogs were not refreshed." \
+            "$impact" \
             "${failed:-- (no job-level failure, check the run)}")"
 
           if [ -n "$open" ]; then
             gh issue comment "$open" --body "$body"
           else
             gh label create "$LABEL" --color B60205 \
-              --description "A scheduled build or catalog refresh failed" --force
+              --description "A scheduled build, catalog refresh or e2e run failed" --force
             gh issue create --title "$title" --label "$LABEL" --body "$body"
           fi
